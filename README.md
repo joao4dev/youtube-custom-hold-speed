@@ -7,7 +7,7 @@ A userscript that replaces YouTube's native **hold-for-2x** gesture (left mouse 
 
 ## Features
 
-- **Custom absolute hold speed** — Set any target speed from `0.1x` to `16x` (default `1.35x`). Works in both directions: if you're already watching at `2x`, holding lowers playback to `1.35x`.
+- **Custom absolute hold speed** — Set any target speed from `0.1x` to `16x` (default `1.35x`). Works in both directions: if you're already watching at `2x`, holding lowers playback to `1.35x`, for example.
 - **Exact speed restoration** — Returns to the exact playback rate active before the hold, without overwriting your normal speed setting.
 - **Taps stay native** — Quick clicks and Spacebar taps still pause/play normally; double-clicks still toggle fullscreen.
 - **Matches YouTube's native UI** — Reuses YouTube's own pill indicator (supporting both the modern `ytp-unified-seek` overlay and the legacy `ytp-speedmaster-overlay`) and adds a matching control-bar button and dark settings panel.
