@@ -39,3 +39,5 @@ A userscript that replaces YouTube's native **hold-for-2x** gesture (left mouse 
 - **Mode:** Switch between `Custom` and `Native (2x)`.
 - **Speed slider:** Fine-tune from `0.25x` to `4x` in `0.05x` steps (presets: `1x`, `1.25x`, `1.35x`, `1.5x`, `1.75x`, `2.5x`).
 - **Triggers:** Toggle **Hold with mouse** and **Hold with
+
+Portions of this userscript were written and debugged with the assistance of LLMs, and tested manually in the browser.
