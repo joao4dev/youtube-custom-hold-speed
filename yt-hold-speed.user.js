@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         YouTube Custom Hold-to-Speed
-// @namespace    https://github.com/<your-username>/youtube-custom-hold-speed
+// @namespace    https://github.com/<joao4dev>/youtube-custom-hold-speed
 // @version      1.6.7
 // @description  Replaces YouTube's hold-for-2x with a custom speed. Seamlessly mimics native UI with capture-phase event trapping.
-// @author       <your-name>
+// @author       <joao4dev>
 // @license      MIT
 // @match        https://www.youtube.com/*
 // @grant        GM_getValue
