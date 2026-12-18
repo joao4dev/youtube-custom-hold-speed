@@ -20,7 +20,7 @@ A userscript that replaces YouTube's native **hold-for-2x** gesture (left mouse 
 1. Install a userscript manager such as [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
 2. Install the script:
    - **Recommended:** [Install from Greasy Fork](https://greasyfork.org/en/scripts/611635-youtube-custom-hold-to-speed)
-   - **Direct:** [Install from GitHub (raw)]([https://raw.githubusercontent.com/<joao4dev>/youtube-custom-hold-speed/main/yt-hold-speed.user.js](https://raw.githubusercontent.com/joao4dev/youtube-custom-hold-speed/main/yt-hold-speed.user.js))
+   - **Direct:** [Install from GitHub (raw)](https://raw.githubusercontent.com/joao4dev/youtube-custom-hold-speed/main/yt-hold-speed.user.js)
 3. Reload any open YouTube tab.
 
 ## Usage
