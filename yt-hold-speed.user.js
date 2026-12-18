@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Custom Hold-to-Speed
 // @namespace    https://github.com/joao4dev/youtube-custom-hold-speed
-// @version      1.6.7
+// @version      1.6.8
 // @description  Replaces YouTube's hold-for-2x with a custom speed. Seamlessly mimics native UI with capture-phase event trapping.
 // @author       <joao4dev>
 // @license      MIT
@@ -238,7 +238,12 @@
 
     function isNativeHoldActive(video) {
         const player = playerOf(video);
-        if (player && player.classList.contains('ytp-unified-seek-active')) return true;
+        if (player && player.classList.contains('ytp-unified-seek-active')) {
+            // The unified overlay is also used for +/-10s seeks; only a speed label ("2x") means a hold.
+            const unified = unifiedOverlay(video);
+            const txt = unified && unified.querySelector('.ytp-unified-seek-text');
+            if (txt && /\d(?:\.\d+)?\s*[x\u00d7]/i.test(txt.textContent)) return true;
+        }
         return isShown(nativeOverlay(video));
     }
 
@@ -333,13 +338,13 @@
     function tick() {
         rafId = 0;
         if (!press) return;
-        if (!engaged && isNativeHoldActive(press.video)) engage();
-        // Once engaged there is nothing left to poll for, so stop the loop.
-        if (!engaged) rafId = requestAnimationFrame(tick);
+        if (!engaged && !press.abandoned && isNativeHoldActive(press.video)) engage();
+        // Once engaged (or given up) there is nothing left to poll for, so stop the loop.
+        if (!engaged && !press.abandoned) rafId = requestAnimationFrame(tick);
     }
 
     function engage() {
-        if (engaged || !press) return;
+        if (engaged || !press || press.abandoned) return;
         engaged = true;
         heldVideo = press.video;
         heldVideo.playbackRate = config.holdSpeed;
@@ -361,14 +366,37 @@
         }
     }
 
+    // If YouTube keeps re-applying its own rate, we must not fight it forever: two scripts
+    // overwriting each other on every ratechange freezes and flickers the page. After a burst of
+    // corrections we hand the rate back to YouTube for the rest of this hold.
+    let fightTimes = [];
+    function tooManyFights() {
+        const now = performance.now();
+        fightTimes = fightTimes.filter(t => now - t < 1000);
+        fightTimes.push(now);
+        return fightTimes.length > 12;
+    }
+
+    function abandonHold() {
+        console.warn('[Custom hold speed] YouTube keeps overriding the speed; leaving the native speed for this hold.');
+        engaged = false;
+        heldVideo = null;
+        if (press) press.abandoned = true;
+        fightTimes = [];
+        clearPill();
+    }
+
     document.addEventListener('ratechange', (e) => {
         const v = e.target;
         if (!(v instanceof HTMLVideoElement)) return;
         if (engaged && v === heldVideo) {
-            if (v.playbackRate !== config.holdSpeed) v.playbackRate = config.holdSpeed;
+            if (v.playbackRate !== config.holdSpeed) {
+                if (tooManyFights()) abandonHold();
+                else v.playbackRate = config.holdSpeed;
+            }
         } else if (guard && v === guard.video && performance.now() < guard.until) {
             if (v.playbackRate === guard.stale && guard.stale !== guard.rate) v.playbackRate = guard.rate;
-        } else if (press && !engaged && v === press.video &&
+        } else if (press && !engaged && !press.abandoned && v === press.video &&
             Math.abs(v.playbackRate - press.rate) > 1e-6 && performance.now() - press.t0 > 150) {
             engage();
         }
@@ -420,6 +448,12 @@
 
     window.addEventListener('mouseup', (e) => {
         if (e.button === 0 && press && press.type === 'mouse') release();
+    }, { capture: true, passive: true });
+
+    // If the button was released somewhere we can't see (outside the window, over another frame),
+    // mouseup never arrives and the hold would stay stuck: notice it on the next movement.
+    window.addEventListener('mousemove', (e) => {
+        if (press && press.type === 'mouse' && e.buttons === 0) release();
     }, { capture: true, passive: true });
 
     window.addEventListener('keydown', (e) => {
@@ -502,6 +536,16 @@
     // Make sure every real player has exactly one button, in the right place.
     // Idempotent: it only touches the DOM when something is actually missing or wrong,
     // otherwise our own edits would re-trigger the MutationObserver forever.
+    // Safety valve: never re-insert our button more than a few times per second, however
+    // YouTube re-renders its controls, so the two can't get into a flicker loop.
+    let insertWindowStart = 0;
+    let insertCount = 0;
+    function takeInsertBudget() {
+        const now = performance.now();
+        if (now - insertWindowStart > 2000) { insertWindowStart = now; insertCount = 0; }
+        return ++insertCount <= 10;
+    }
+
     function ensureButtons() {
         document.querySelectorAll('.html5-video-player').forEach(ensureButtonIn);
         updateButtons();
@@ -523,11 +567,14 @@
         }
 
         if (settings && settings.parentNode) {
-            if (b.parentNode !== settings.parentNode || b.nextElementSibling !== settings) {
+            // Only insert when the button is missing from this container. We don't insist on exact
+            // adjacency: if YouTube squeezes something in next to Settings, fighting it over the
+            // position would make the controls flicker.
+            if (b.parentNode !== settings.parentNode && takeInsertBudget()) {
                 settings.parentNode.insertBefore(b, settings);
                 log('inserted before settings button');
             }
-        } else if (b.parentNode !== rc) {
+        } else if (b.parentNode !== rc && takeInsertBudget()) {
             rc.prepend(b);
             log('inserted at start of .ytp-right-controls');
         }
