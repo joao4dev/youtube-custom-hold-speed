@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         YouTube Custom Hold-to-Speed
-// @namespace    https://github.com/<joao4dev>/youtube-custom-hold-speed
+// @namespace    https://github.com/joao4dev/youtube-custom-hold-speed
 // @version      1.6.7
 // @description  Replaces YouTube's hold-for-2x with a custom speed. Seamlessly mimics native UI with capture-phase event trapping.
 // @author       <joao4dev>
@@ -32,10 +32,10 @@
         return typeof s === 'string' && s.trim() ? s : 'Alt+S';
     };
     const config = {
-        enabled:        !!GM_getValue('enabled', true),
-        holdSpeed:      loadSpeed(),
-        toggleHotkey:   loadHotkey(),
-        enableMouse:    !!GM_getValue('enableMouse', true),
+        enabled: !!GM_getValue('enabled', true),
+        holdSpeed: loadSpeed(),
+        toggleHotkey: loadHotkey(),
+        enableMouse: !!GM_getValue('enableMouse', true),
         enableSpacebar: !!GM_getValue('enableSpacebar', true),
     };
     // Save one key, or every key when none is given.
@@ -173,10 +173,10 @@
         const parts = config.toggleHotkey.toLowerCase().split('+').map(s => s.trim());
         const key = parts.pop();
         return e.altKey === parts.includes('alt') &&
-               e.ctrlKey === parts.includes('ctrl') &&
-               e.shiftKey === parts.includes('shift') &&
-               e.metaKey === parts.includes('meta') &&
-               (e.code === 'Key' + key.toUpperCase() || e.key.toLowerCase() === key);
+            e.ctrlKey === parts.includes('ctrl') &&
+            e.shiftKey === parts.includes('shift') &&
+            e.metaKey === parts.includes('meta') &&
+            (e.code === 'Key' + key.toUpperCase() || e.key.toLowerCase() === key);
     }
 
     // True when the keystroke is going into a text field (not our slider/checkboxes).
@@ -369,7 +369,7 @@
         } else if (guard && v === guard.video && performance.now() < guard.until) {
             if (v.playbackRate === guard.stale && guard.stale !== guard.rate) v.playbackRate = guard.rate;
         } else if (press && !engaged && v === press.video &&
-                   Math.abs(v.playbackRate - press.rate) > 1e-6 && performance.now() - press.t0 > 150) {
+            Math.abs(v.playbackRate - press.rate) > 1e-6 && performance.now() - press.t0 > 150) {
             engage();
         }
     }, true);
@@ -633,7 +633,7 @@
     function applyNativeLook(player) {
         if (!popup) return;
         const src = player.querySelector('.ytp-settings-menu:not(.csh-popup)') ||
-                    player.querySelector('.ytp-popup:not(.csh-popup)');
+            player.querySelector('.ytp-popup:not(.csh-popup)');
         if (!src) return; // not created yet: keep the fallback look
         const cs = getComputedStyle(src);
         const bg = cs.backgroundColor;
