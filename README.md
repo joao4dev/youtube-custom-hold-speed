@@ -1,6 +1,6 @@
 # YouTube Custom Hold-to-Speed
 
-A Tampermonkey userscript that replaces YouTube's native **hold-for-2x** gesture (left mouse button or Spacebar) with a custom absolute playback speed — faster *or* slower than your current rate — complete with an in-player settings panel and an instant `Alt+S` toggle back to native behavior.
+A userscript that replaces YouTube's native **hold-for-2x** gesture (left mouse button or Spacebar) with a custom absolute playback speed — faster *or* slower than your current rate — complete with an in-player settings panel and an instant `Alt+S` toggle back to native behavior.
 
 <!-- TODO: Replace with your demo GIF -->
 <!-- ![Demo](demo.gif) -->
