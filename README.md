@@ -38,6 +38,24 @@ A userscript that replaces YouTube's native **hold-for-2x** gesture (left mouse 
 
 - **Mode:** Switch between `Custom` and `Native (2x)`.
 - **Speed slider:** Fine-tune from `0.25x` to `4x` in `0.05x` steps (presets: `1x`, `1.25x`, `1.35x`, `1.5x`, `1.75x`, `2.5x`).
-- **Triggers:** Toggle **Hold with mouse** and **Hold with
+- **Triggers:** Toggle **Hold with mouse** and **Hold with spacebar** independently.
 
-Portions of this userscript were written and debugged with the assistance of LLMs, and tested manually in the browser (Firefox and Chrome).
+## Compatibility
+
+- Works on YouTube watch pages, Shorts, live streams, and embeds (`https://www.youtube.com/*`).
+- Supports both Chromium-based browsers and Firefox.
+- Handles YouTube SPA navigation, theater mode, and fullscreen mode.
+- Ignores triggers when typing in search bars, comments, or live chat.
+
+## Known Limitations
+
+- Because this script hooks into YouTube's player DOM and CSS classes (like `ytp-unified-seek-*`), future YouTube UI updates may occasionally require selector adjustments. If something breaks, please open an issue.
+- Speeds outside the slider's `0.25x–4x` range can still be set by editing the stored `holdSpeed` value in your userscript manager (`0.1` to `16`).
+
+## License
+
+[MIT](LICENSE)
+
+---
+
+*Portions of this userscript were written and debugged with the assistance of LLMs, and tested manually in the browser (Firefox and Chrome).*
